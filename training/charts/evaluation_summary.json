@@ -1,0 +1,76 @@
+{
+  "experiments": [
+    {
+      "experiment": "exp1_yolov8n_sgd",
+      "precision": 0.6937,
+      "recall": 0.7127,
+      "f1_score": 0.7031,
+      "mAP50": 0.7563,
+      "mAP50_95": 0.4235,
+      "per_class": {
+        "With Helmet": {
+          "precision": 0.5469,
+          "recall": 0.7966,
+          "mAP50": 0.7039,
+          "mAP50_95": 0.3931
+        },
+        "Without Helmet": {
+          "precision": 0.8405,
+          "recall": 0.6287,
+          "mAP50": 0.8086,
+          "mAP50_95": 0.454
+        }
+      },
+      "weights_path": "D:\\Xu_ly_anh_so\\HelmetDetection\\training\\runs\\exp1_yolov8n_sgd\\weights\\best.pt",
+      "test_eval_dir": "D:\\Xu_ly_anh_so\\HelmetDetection\\training\\runs\\test_eval_exp1_yolov8n_sgd"
+    },
+    {
+      "experiment": "exp2_yolo11n_adamw",
+      "precision": 0.8358,
+      "recall": 0.6516,
+      "f1_score": 0.7323,
+      "mAP50": 0.767,
+      "mAP50_95": 0.4119,
+      "per_class": {
+        "With Helmet": {
+          "precision": 0.864,
+          "recall": 0.5141,
+          "mAP50": 0.6945,
+          "mAP50_95": 0.3756
+        },
+        "Without Helmet": {
+          "precision": 0.8076,
+          "recall": 0.789,
+          "mAP50": 0.8395,
+          "mAP50_95": 0.4483
+        }
+      },
+      "weights_path": "D:\\Xu_ly_anh_so\\HelmetDetection\\training\\runs\\exp2_yolo11n_adamw\\weights\\best.pt",
+      "test_eval_dir": "D:\\Xu_ly_anh_so\\HelmetDetection\\training\\runs\\test_eval_exp2_yolo11n_adamw"
+    }
+  ],
+  "selected_best": {
+    "experiment": "exp2_yolo11n_adamw",
+    "precision": 0.8358,
+    "recall": 0.6516,
+    "f1_score": 0.7323,
+    "mAP50": 0.767,
+    "mAP50_95": 0.4119,
+    "per_class": {
+      "With Helmet": {
+        "precision": 0.864,
+        "recall": 0.5141,
+        "mAP50": 0.6945,
+        "mAP50_95": 0.3756
+      },
+      "Without Helmet": {
+        "precision": 0.8076,
+        "recall": 0.789,
+        "mAP50": 0.8395,
+        "mAP50_95": 0.4483
+      }
+    },
+    "weights_path": "D:\\Xu_ly_anh_so\\HelmetDetection\\training\\runs\\exp2_yolo11n_adamw\\weights\\best.pt",
+    "test_eval_dir": "D:\\Xu_ly_anh_so\\HelmetDetection\\training\\runs\\test_eval_exp2_yolo11n_adamw"
+  }
+}
