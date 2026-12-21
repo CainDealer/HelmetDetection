@@ -19,10 +19,6 @@ from sklearn.model_selection import train_test_split
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO_ROOT / "dataset"
-LOCAL_RAW_CANDIDATES = [
-    REPO_ROOT.parent / "raw_dataset" / "extracted",
-    REPO_ROOT / "raw_dataset" / "extracted",
-]
 GITHUB_RAW_ZIP_URL = "https://github.com/CainDealer/HelmetDetection/raw/dataset/raw-roboflow-v10/roboflow_helmet.zip"
 HF_MIRROR_ZIP_URL = "https://huggingface.co/datasets/harijawahar/Helmet_Detection/resolve/main/helmet%20detection%20dataset.v10i.coco%20(3).zip"
 
@@ -34,15 +30,10 @@ SEED = 42
 
 
 def resolve_raw_dir(tmp_dir: Path) -> Path:
-    for cand in LOCAL_RAW_CANDIDATES:
-        if cand.exists():
-            print(f"[INFO] Using local raw dataset: {cand}")
-            return cand
-
     zip_path = tmp_dir / "roboflow_helmet.zip"
     for url in (GITHUB_RAW_ZIP_URL, HF_MIRROR_ZIP_URL):
         try:
-            print(f"[INFO] Downloading raw dataset from {url} ...")
+            print(f"[INFO] Streaming raw dataset from {url} ...")
             urllib.request.urlretrieve(url, zip_path)
             extract_dir = tmp_dir / "extracted"
             with zipfile.ZipFile(zip_path, "r") as zf:
@@ -50,7 +41,7 @@ def resolve_raw_dir(tmp_dir: Path) -> Path:
             return extract_dir
         except Exception as exc:
             print(f"[WARN] Failed {url}: {exc}")
-    raise RuntimeError("Could not locate or download raw helmet dataset.")
+    raise RuntimeError("Could not download raw helmet dataset.")
 
 
 def prepare_dataset():
