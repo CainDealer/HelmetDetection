@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
+import yaml
 from ultralytics import YOLO
 
 
@@ -32,12 +33,16 @@ def evaluate_experiments(exp_names=("exp1_yolov8n_sgd", "exp2_yolo11n_adamw")):
             continue
 
         model = YOLO(str(weights_path))
+        args_yaml = RUNS_DIR / name / "args.yaml"
+        eval_imgsz = 320
+        if args_yaml.exists():
+            with open(args_yaml, "r", encoding="utf-8") as af:
+                eval_imgsz = int(yaml.safe_load(af).get("imgsz", 320))
         val_dir = RUNS_DIR / f"test_eval_{name}"
         metrics = model.val(
             data=str(DATA_YAML),
             split="test",
-            imgsz=320,
-            device="cpu",
+            imgsz=eval_imgsz,
             project=str(RUNS_DIR),
             name=f"test_eval_{name}",
             exist_ok=True,
