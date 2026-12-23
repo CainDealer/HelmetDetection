@@ -145,7 +145,7 @@ def prepare_dataset():
             }
 
         data_yaml = {
-            "path": ".",
+            "path": str(OUT_DIR.resolve()),
             "train": "train/images",
             "val": "valid/images",
             "test": "test/images",

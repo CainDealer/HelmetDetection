@@ -5,6 +5,7 @@ import argparse
 import shutil
 from pathlib import Path
 import torch
+import yaml
 from ultralytics import YOLO
 
 
@@ -31,14 +32,26 @@ def parse_args():
     return parser.parse_args()
 
 
+def ensure_data_yaml_path(data_yaml: Path) -> str:
+    with open(data_yaml, "r", encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    ds_root = data_yaml.resolve().parent
+    if str(cfg.get("path", "")) != str(ds_root):
+        cfg["path"] = str(ds_root)
+        with open(data_yaml, "w", encoding="utf-8") as f:
+            yaml.safe_dump(cfg, f, sort_keys=False, allow_unicode=True)
+    return str(data_yaml)
+
+
 def main():
     args = parse_args()
+    data_path = ensure_data_yaml_path(Path(args.data))
     device = 0 if torch.cuda.is_available() else "cpu"
     print(f"[INFO] Device: {device} | Model: {args.model} | imgsz={args.imgsz} | epochs={args.epochs} | opt={args.optimizer} | lr0={args.lr0}")
 
     model = YOLO(args.model)
     results = model.train(
-        data=args.data,
+        data=data_path,
         epochs=args.epochs,
         imgsz=args.imgsz,
         batch=args.batch,

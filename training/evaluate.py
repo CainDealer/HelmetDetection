@@ -22,6 +22,13 @@ def evaluate_experiments(exp_names=("exp1_yolov8n_sgd", "exp2_yolo11n_adamw")):
     CHARTS_DIR.mkdir(parents=True, exist_ok=True)
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
+    with open(DATA_YAML, "r", encoding="utf-8") as f:
+        dcfg = yaml.safe_load(f)
+    if str(dcfg.get("path", "")) != str(DATA_YAML.resolve().parent):
+        dcfg["path"] = str(DATA_YAML.resolve().parent)
+        with open(DATA_YAML, "w", encoding="utf-8") as f:
+            yaml.safe_dump(dcfg, f, sort_keys=False, allow_unicode=True)
+
     summary_rows = []
     best_score = -1.0
     best_exp = None
