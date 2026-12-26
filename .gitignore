@@ -1,0 +1,31 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.vscode/
+tools/
+build_notebook.py
+
+# Raw & Processed Dataset Images (raw lives on branch 'dataset/raw-roboflow-v10';
+# processed splits are reproduced via training/prepare_dataset.py)
+raw_dataset/
+dataset/train/
+dataset/valid/
+dataset/test/
+dataset/*.cache
+
+# Base Pretrained Weights (auto-downloaded by Ultralytics)
+models/pretrained/
+*.pt
+!models/best.pt
+
+# Heavy Training Checkpoints & Intermediate Batches (keep results.csv, charts/, and best test_eval SVGs)
+training/runs/*/weights/
+training/runs/*/labels*.jpg
+training/runs/*/train_batch*.jpg
+training/runs/*/val_batch*.jpg
+training/runs/exp1_yolov8n_sgd/*.svg
+training/runs/exp1_yolov8n_sgd/args.yaml
+training/runs/test_eval_exp1_yolov8n_sgd/
+training/runs/exp2_yolo11n_adamw/Box*.svg
+training/runs/exp2_yolo11n_adamw/confusion_matrix*.svg
