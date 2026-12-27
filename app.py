@@ -82,7 +82,7 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("⛑️ Nhận diện mũ bảo hiểm bằng YOLO")
+st.title("Nhận diện mũ bảo hiểm bằng YOLO")
 st.caption("Tải ảnh lên để hệ thống phát hiện người có đội hoặc không đội mũ bảo hiểm.")
 
 
@@ -120,7 +120,7 @@ if not os.path.exists(MODEL_PATH):
 uploaded = st.file_uploader("Chọn ảnh để nhận diện", type=ALLOWED_TYPES)
 
 if uploaded is None:
-    st.info("👆 Hãy tải một ảnh lên để bắt đầu.")
+    st.info("Hãy tải một ảnh lên để bắt đầu")
     st.stop()
 
 
@@ -185,7 +185,7 @@ else:
 st.markdown("---")
 base_name = os.path.splitext(uploaded.name)[0]
 st.download_button(
-    label="⬇️ Tải ảnh kết quả",
+    label="Tải ảnh kết quả",
     data=image_to_png_bytes(result_img),
     file_name=f"{base_name}_ketqua.png",
     mime="image/png",

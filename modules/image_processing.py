@@ -1,4 +1,3 @@
-"""Image reading, validation, and Digital Image Processing utilities (OpenCV)."""
 from typing import Dict, Tuple
 import cv2
 import numpy as np

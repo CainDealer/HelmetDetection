@@ -13,7 +13,6 @@ import numpy as np
 from ultralytics import YOLO
 
 
-# 4 classes matching Roboflow v18 dataset & models/best.pt
 CLASS_NAMES = ("bicyclist", "driver", "helmet", "no-helmet")
 
 CLASS_COLORS_BGR: Dict[str, Tuple[int, int, int]] = {
