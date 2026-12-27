@@ -1,12 +1,12 @@
-"""Portable dataset preparation script:
-1. Uses local raw_dataset if available, otherwise streams/downloads from the
-   immutable GitHub raw-dataset branch (with HuggingFace mirror fallback).
-2. Audits & cleans Roboflow COCO annotations, remaps classes to 0/1.
-3. Performs stratified 70/15/15 Train/Valid/Test split and writes portable data.yaml.
+"""Portable dataset preparation script for Roboflow v18 (4 classes):
+1. Uses local raw_dataset zip if present, otherwise streams & reassembles the
+   85 MB parts from GitHub branch 'dataset/raw-roboflow-v18'.
+2. Audits & cleans COCO annotations, drops dummy supercategory 0, and maps:
+   0: bicyclist, 1: driver, 2: helmet, 3: no-helmet.
+3. Performs stratified 70/15/15 Train/Valid/Test split and writes data.yaml.
 """
 import collections
 import json
-import os
 import shutil
 import tempfile
 import urllib.request
@@ -19,29 +19,37 @@ from sklearn.model_selection import train_test_split
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO_ROOT / "dataset"
-GITHUB_RAW_ZIP_URL = "https://github.com/CainDealer/HelmetDetection/raw/dataset/raw-roboflow-v10/roboflow_helmet.zip"
-HF_MIRROR_ZIP_URL = "https://huggingface.co/datasets/harijawahar/Helmet_Detection/resolve/main/helmet%20detection%20dataset.v10i.coco%20(3).zip"
+LOCAL_RAW_ZIP = REPO_ROOT.parent / "raw_dataset" / "helmet-detection.v18i.coco.zip"
+RAW_BRANCH_BASE = "https://github.com/CainDealer/HelmetDetection/raw/dataset/raw-roboflow-v18"
 
-CLASS_MAP = {1: 0, 2: 1}  # 1: Helmet -> 0: With Helmet, 2: NOHelmet -> 1: Without Helmet
-CLASS_NAMES = ["With Helmet", "Without Helmet"]
-MIN_BOX_AREA_PX = 100.0
-EXCLUDED_PREFIXES = ("bike-hekmet_mp4",)
+# COCO categories: {1: 'bicyclist', 2: 'driver', 3: 'helmet', 4: 'no-helmet'}
+CLASS_MAP = {1: 0, 2: 1, 3: 2, 4: 3}
+CLASS_NAMES = ["bicyclist", "driver", "helmet", "no-helmet"]
+MIN_BOX_AREA_PX = 64.0
 SEED = 42
 
 
 def resolve_raw_dir(tmp_dir: Path) -> Path:
-    zip_path = tmp_dir / "roboflow_helmet.zip"
-    for url in (GITHUB_RAW_ZIP_URL, HF_MIRROR_ZIP_URL):
-        try:
-            print(f"[INFO] Streaming raw dataset from {url} ...")
-            urllib.request.urlretrieve(url, zip_path)
-            extract_dir = tmp_dir / "extracted"
-            with zipfile.ZipFile(zip_path, "r") as zf:
-                zf.extractall(extract_dir)
-            return extract_dir
-        except Exception as exc:
-            print(f"[WARN] Failed {url}: {exc}")
-    raise RuntimeError("Could not download raw helmet dataset.")
+    if LOCAL_RAW_ZIP.exists():
+        zip_path = LOCAL_RAW_ZIP
+        print(f"[INFO] Using local raw zip: {zip_path}")
+    else:
+        zip_path = tmp_dir / "helmet_v18.zip"
+        manifest_url = f"{RAW_BRANCH_BASE}/manifest.json"
+        print(f"[INFO] Fetching manifest from {manifest_url} ...")
+        with urllib.request.urlopen(manifest_url, timeout=30) as resp:
+            manifest = json.loads(resp.read().decode("utf-8"))
+        with open(zip_path, "wb") as out_f:
+            for pname in manifest["parts"]:
+                purl = f"{RAW_BRANCH_BASE}/parts/{pname}"
+                print(f"[INFO] Downloading {pname} ...")
+                with urllib.request.urlopen(purl, timeout=120) as p_resp:
+                    shutil.copyfileobj(p_resp, out_f)
+
+    extract_dir = tmp_dir / "extracted"
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        zf.extractall(extract_dir)
+    return extract_dir
 
 
 def prepare_dataset():
@@ -57,8 +65,10 @@ def prepare_dataset():
         records = []
         stats = collections.Counter()
 
-        for raw_split in ("train", "valid", "test"):
+        for raw_split in ("train", "valid"):
             ann_path = raw_dir / raw_split / "_annotations.coco.json"
+            if not ann_path.exists():
+                continue
             with open(ann_path, "r", encoding="utf-8") as f:
                 coco = json.load(f)
 
@@ -71,10 +81,6 @@ def prepare_dataset():
                 fname = im["file_name"]
                 stats["raw_images"] += 1
 
-                if fname.startswith(EXCLUDED_PREFIXES):
-                    stats["dropped_webpage_screenshots"] += 1
-                    continue
-
                 raw_anns = anns_by_img[img_id]
                 if not raw_anns:
                     stats["dropped_empty_images"] += 1
@@ -82,7 +88,7 @@ def prepare_dataset():
 
                 img_w, img_h = float(im["width"]), float(im["height"])
                 yolo_lines = []
-                has_no_helmet = False
+                cids_in_img = set()
 
                 for a in raw_anns:
                     cid = a["category_id"]
@@ -95,8 +101,7 @@ def prepare_dataset():
                         continue
 
                     new_cid = CLASS_MAP[cid]
-                    if new_cid == 1:
-                        has_no_helmet = True
+                    cids_in_img.add(new_cid)
 
                     cx = max(0.0, min(1.0, (x + w / 2.0) / img_w))
                     cy = max(0.0, min(1.0, (y + h / 2.0) / img_h))
@@ -108,11 +113,19 @@ def prepare_dataset():
                     stats["dropped_after_box_filter"] += 1
                     continue
 
+                # Stratify: prioritize rare class bicyclist (0), then no-helmet (3), then others
+                if 0 in cids_in_img:
+                    strat_label = 0
+                elif 3 in cids_in_img:
+                    strat_label = 3
+                else:
+                    strat_label = 1
+
                 records.append({
                     "src_img": raw_dir / raw_split / fname,
-                    "fname": fname,
+                    "fname": f"{raw_split}_{fname}",
                     "yolo_lines": yolo_lines,
-                    "strat_label": 1 if has_no_helmet else 0,
+                    "strat_label": strat_label,
                 })
                 stats["kept_images"] += 1
                 stats["kept_boxes"] += len(yolo_lines)
@@ -140,8 +153,7 @@ def prepare_dataset():
                     cls_cnt[int(line.split()[0])] += 1
             split_summary[split_name] = {
                 "images": len(split_recs),
-                "With Helmet (0)": cls_cnt[0],
-                "Without Helmet (1)": cls_cnt[1],
+                **{f"{CLASS_NAMES[i]} ({i})": cls_cnt[i] for i in range(len(CLASS_NAMES))},
             }
 
         data_yaml = {
