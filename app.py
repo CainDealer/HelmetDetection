@@ -91,7 +91,7 @@ st.caption("Tải ảnh lên để hệ thống phát hiện người có đội
 
 with st.sidebar:
     st.header("Cài đặt")
-    use_clahe = st.checkbox("Tăng tương phản (CLAHE)", value=False)
+    use_clahe = st.checkbox("Tăng tương phản bằng CLAHE", value=False)
     conf_threshold = st.slider(
         "Ngưỡng độ tin cậy (confidence)",
         min_value=0.05,
