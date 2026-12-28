@@ -1,9 +1,3 @@
-"""YOLO model loading, inference, bounding-box rendering, and statistics (4 classes).
-
-Matches the exact interface imported by app.py:
-    load_model(model_path) -> YOLO
-    predict(model, img_bgr, conf_threshold=0.50) -> (annotated_bgr, detections, counts)
-"""
 import os
 from collections import Counter
 from typing import Dict, List, Tuple
