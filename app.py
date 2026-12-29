@@ -1,6 +1,7 @@
 import base64
 import os
 from collections import Counter
+from modules.image_processing import preprocess_image
 
 import cv2
 import numpy as np
@@ -27,6 +28,8 @@ except ImportError:
         if img is None:
             raise ValueError("Không đọc được ảnh (file hỏng hoặc sai định dạng).")
         return img
+
+
 
     def load_model(model_path):
         from ultralytics import YOLO
@@ -80,16 +83,17 @@ def detections_to_dataframe(detections):
 
 st.set_page_config(
     page_title="Helmet Detection",
-    page_icon="⛑️",
+    page_icon="",
     layout="wide",
 )
 
-st.title("⛑️ Nhận diện mũ bảo hiểm bằng YOLO")
+st.title("Nhận diện mũ bảo hiểm bằng YOLO")
 st.caption("Tải ảnh lên để hệ thống phát hiện người có đội hoặc không đội mũ bảo hiểm.")
 
 
 with st.sidebar:
     st.header("Cài đặt")
+    use_clahe = st.checkbox("Tăng tương phản bằng CLAHE", value=False)
     conf_threshold = st.slider(
         "Ngưỡng độ tin cậy (confidence)",
         min_value=0.05,
@@ -131,7 +135,7 @@ if not os.path.exists(MODEL_PATH):
 uploaded = st.file_uploader("Chọn ảnh để nhận diện", type=ALLOWED_TYPES)
 
 if uploaded is None:
-    st.info("👆 Hãy tải một ảnh lên để bắt đầu.")
+    st.info("Hãy tải một ảnh lên để bắt đầu")
     st.stop()
 
 
@@ -143,6 +147,7 @@ if size_mb > MAX_FILE_MB:
 
 try:
     image_bgr = read_image(uploaded)
+    image_bgr = preprocess_image(image_bgr, apply_clahe=use_clahe)
 except Exception as e:
     st.error(f"Không đọc được ảnh: {e}")
     st.stop()
@@ -315,7 +320,7 @@ else:
 st.markdown("---")
 base_name = os.path.splitext(uploaded.name)[0]
 st.download_button(
-    label="⬇️ Tải ảnh kết quả",
+    label="Tải ảnh kết quả",
     data=image_to_png_bytes(result_img),
     file_name=f"{base_name}_ketqua.png",
     mime="image/png",
