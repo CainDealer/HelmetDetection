@@ -18,7 +18,6 @@ CLASS_COLORS_BGR: Dict[str, Tuple[int, int, int]] = {
 
 
 def load_model(model_path: str) -> YOLO:
-    """Load trained YOLO weights from disk."""
     if not os.path.exists(model_path):
         raise FileNotFoundError(f"Không tìm thấy trọng số mô hình tại: {model_path}")
     return YOLO(model_path)
@@ -48,7 +47,6 @@ def predict(
     conf_threshold: float = 0.50,
     imgsz: int = 640,
 ) -> Tuple[np.ndarray, List[Dict], Dict[str, int]]:
-    """Run YOLO inference on a BGR image and return (annotated_bgr, detections, counts)."""
     result = model.predict(img_bgr, conf=conf_threshold, imgsz=imgsz, verbose=False)[0]
     annotated = img_bgr.copy()
     detections: List[Dict] = []
